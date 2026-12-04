@@ -1,0 +1,2903 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explorando el Teorema de Pitágoras | Simulador Educativo</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES Y SISTEMA DE DISEÑO (ESTILO PLATAFORMA GAMIFICADA)
+       ========================================================================== */
+    :root {
+      --bg-app: #f0f4f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #94a3b8;
+      --border-color: #e2e8f0;
+
+      /* Colores por sección y elementos geométricos */
+      --primary: #4f46e5;       /* Índigo - Inicio / General */
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+
+      --sec1-color: #0284c7;    /* Azul Cielo - Explorador Geométrico */
+      --sec1-soft: #e0f2fe;
+
+      --sec2-color: #059669;    /* Esmeralda - Detective de Triángulos */
+      --sec2-soft: #d1fae5;
+
+      --sec3-color: #d97706;    /* Ámbar/Naranja - Laboratorio de Ejercicios */
+      --sec3-soft: #fef3c7;
+
+      --sec4-color: #7c3aed;    /* Violeta - Progreso y Medallas */
+      --sec4-soft: #ede9fe;
+
+      /* Colores de lados del triángulo rectángulo */
+      --cateto-a: #3b82f6;      /* Azul brillante */
+      --cateto-a-soft: rgba(59, 130, 246, 0.22);
+      --cateto-b: #10b981;      /* Verde esmeralda */
+      --cateto-b-soft: rgba(16, 185, 129, 0.22);
+      --hipotenusa-c: #f59e0b;  /* Naranja/Ámbar */
+      --hipotenusa-c-soft: rgba(245, 158, 11, 0.24);
+
+      /* Estados */
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+
+      /* Sombras y radios */
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 32px rgba(15, 23, 42, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       2. CABECERA GAMIFICADA Y BARRA DE NAVEGACIÓN
+       ========================================================================== */
+    .top-hud {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      color: #ffffff;
+      padding: 0.75rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
+    }
+
+    .hud-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      cursor: pointer;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.4);
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .xp-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .xp-track {
+      width: 90px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #34d399, #10b981);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    /* Navegación Principal */
+    .main-nav {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.5rem 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-list {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active[data-tab="inicio"] {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .nav-btn.active[data-tab="explorador"] {
+      background: var(--sec1-soft);
+      color: var(--sec1-color);
+    }
+    .nav-btn.active[data-tab="detective"] {
+      background: var(--sec2-soft);
+      color: var(--sec2-color);
+    }
+    .nav-btn.active[data-tab="laboratorio"] {
+      background: var(--sec3-soft);
+      color: var(--sec3-color);
+    }
+    .nav-btn.active[data-tab="progreso"] {
+      background: var(--sec4-soft);
+      color: var(--sec4-color);
+    }
+
+    .nav-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+    .nav-status-dot.done {
+      background: #10b981;
+      box-shadow: 0 0 6px #10b981;
+    }
+
+    /* ==========================================================================
+       3. CONTENEDOR PRINCIPAL Y VISTAS (SECCIONES)
+       ========================================================================== */
+    .app-main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1.25rem 3rem;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.35s ease forwards;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .section-title-group h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .section-title-group p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Botones reutilizables */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.7rem 1.35rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: white;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      transform: translateY(-1px);
+    }
+
+    .btn-hero {
+      font-size: 1.15rem;
+      padding: 1rem 2rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: white;
+      box-shadow: 0 8px 22px rgba(234, 88, 12, 0.4);
+    }
+    .btn-hero:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(234, 88, 12, 0.5);
+    }
+
+    .btn-sec1 { background: var(--sec1-color); color: white; }
+    .btn-sec1:hover { background: #0369a1; }
+
+    .btn-sec2 { background: var(--sec2-color); color: white; }
+    .btn-sec2:hover { background: #047857; }
+
+    .btn-sec3 { background: var(--sec3-color); color: white; }
+    .btn-sec3:hover { background: #b45309; }
+
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 2px solid var(--border-color);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .btn-sm {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.85rem;
+    }
+
+    /* ==========================================================================
+       4. PANTALLA DE INICIO (HERO + RUTA DE APRENDIZAJE)
+       ========================================================================== */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: center;
+      background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem;
+      border: 1px solid #c7d2fe;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 2rem;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-weight: 800;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title {
+      font-size: clamp(1.9rem, 3.5vw, 2.75rem);
+      font-weight: 900;
+      line-height: 1.15;
+      color: #1e1b4b;
+      margin-bottom: 1rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-interactive-box {
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      border: 2px dashed #a5b4fc;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-interactive-hint {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 0.5rem;
+    }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .roadmap-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 1.4rem;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .roadmap-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .roadmap-step {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+      width: fit-content;
+    }
+
+    .roadmap-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .roadmap-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .home-summary-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+
+    .summary-stat {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.25rem;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .summary-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       5. SECCIÓN 1: EXPLORADOR GEOMÉTRICO
+       ========================================================================== */
+    .explorer-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .svg-stage {
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      border: 2px solid #bae6fd;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      max-width: 520px;
+      height: auto;
+      display: block;
+    }
+
+    .formula-banner {
+      margin-top: 1rem;
+      width: 100%;
+      background: #f8fafc;
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .pill-a { background: var(--cateto-a-soft); color: #1d4ed8; padding: 0.25rem 0.65rem; border-radius: 8px; }
+    .pill-b { background: var(--cateto-b-soft); color: #047857; padding: 0.25rem 0.65rem; border-radius: 8px; }
+    .pill-c { background: var(--hipotenusa-c-soft); color: #b45309; padding: 0.25rem 0.65rem; border-radius: 8px; }
+
+    .control-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--sec1-color);
+      height: 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .triples-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .proof-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 1px solid #7dd3fc;
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-top: 1.25rem;
+    }
+
+    .step-indicator {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .step-dot {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: #bae6fd;
+      transition: var(--transition);
+    }
+    .step-dot.active {
+      background: var(--sec1-color);
+    }
+
+    /* ==========================================================================
+       6. SECCIÓN 2: DETECTIVE DE TRIÁNGULOS
+       ========================================================================== */
+    .mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 0.3rem;
+      border-radius: var(--radius-sm);
+      gap: 0.3rem;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--sec2-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .detective-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .clickable-side {
+      cursor: pointer;
+      transition: opacity 0.2s, stroke-width 0.2s;
+    }
+
+    .clickable-side:hover {
+      opacity: 0.82;
+    }
+
+    .feedback-panel {
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      border: 2px solid var(--border-color);
+      background: var(--bg-subtle);
+      min-height: 165px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .feedback-panel.correct {
+      background: var(--success-bg);
+      border-color: #4ade80;
+      color: #14532d;
+    }
+
+    .feedback-panel.incorrect {
+      background: var(--error-bg);
+      border-color: #f87171;
+      color: #7f1d1d;
+    }
+
+    .challenge-target-banner {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: white;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+
+    /* ==========================================================================
+       7. SECCIÓN 3: LABORATORIO DE EJERCICIOS ALEATORIOS
+       ========================================================================== */
+    .level-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .level-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: left;
+    }
+
+    .level-card:hover {
+      border-color: #fbbf24;
+    }
+
+    .level-card.active {
+      border-color: var(--sec3-color);
+      background: #fffbeb;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.15);
+    }
+
+    .exercise-workspace {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .problem-statement {
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #fffbeb;
+      border-left: 4px solid var(--sec3-color);
+      padding: 1rem 1.2rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 1.25rem;
+    }
+
+    .answer-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .number-input {
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 0.7rem 1rem;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      width: 170px;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .number-input:focus {
+      border-color: var(--sec3-color);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .choice-btn {
+      padding: 0.85rem;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: white;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .choice-btn:hover {
+      border-color: var(--sec3-color);
+      background: #fffbeb;
+    }
+
+    .step-solution {
+      margin-top: 1.25rem;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+
+    .step-solution h4 {
+      color: var(--primary);
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .math-line {
+      font-family: 'Courier New', Courier, monospace;
+      background: #ffffff;
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 0.45rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    /* ==========================================================================
+       8. SECCIÓN 4: PROGRESO Y MEDALLAS
+       ========================================================================== */
+    .stats-overview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+      margin-bottom: 0.3rem;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1.15rem;
+      margin-top: 1rem;
+    }
+
+    .badge-card {
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      border: 2px solid var(--border-color);
+      background: var(--bg-card);
+      text-align: center;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .badge-card.locked {
+      opacity: 0.65;
+      filter: grayscale(0.85);
+      background: #f8fafc;
+    }
+
+    .badge-card.unlocked {
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.16);
+    }
+
+    .badge-icon {
+      font-size: 2.6rem;
+      margin-bottom: 0.6rem;
+      display: inline-block;
+    }
+
+    .badge-card.unlocked .badge-icon {
+      animation: popBounce 0.6s ease;
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(0.7); }
+      60% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    /* ==========================================================================
+       9. SISTEMA DE NOTIFICACIONES TOAST Y MODAL DE CONFIRMACIÓN
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      max-width: 360px;
+      width: calc(100% - 2.5rem);
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #1e1b4b;
+      color: white;
+      padding: 0.95rem 1.15rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      border-left: 5px solid #fbbf24;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      animation: toastSlideIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      pointer-events: auto;
+    }
+
+    .toast.badge-toast {
+      background: linear-gradient(135deg, #312e81, #4c1d95);
+      border-left-color: #34d399;
+    }
+
+    @keyframes toastSlideIn {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      place-items: center;
+      z-index: 10000;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-box {
+      background: white;
+      border-radius: var(--radius-md);
+      max-width: 420px;
+      width: 100%;
+      padding: 1.75rem;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       10. ADAPTACIÓN RESPONSIVA (TABLETAS Y CELULARES)
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .hero-grid,
+      .explorer-layout,
+      .detective-grid,
+      .exercise-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .level-selector {
+        grid-template-columns: 1fr;
+      }
+      .hud-container {
+        justify-content: center;
+      }
+      .hero-grid {
+        padding: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       CABECERA GAMIFICADA (HUD PERSISTENTE)
+       ======================================================================== -->
+  <header class="top-hud">
+    <div class="hud-container">
+      <div class="brand-logo" onclick="navigateTo('inicio')" title="Volver al Inicio">
+        <div class="brand-badge">📐</div>
+        <span>Pitágoras Lab</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-pill" title="Tu rango actual según tus puntos acumulados">
+          <span>🎓</span>
+          <span id="hud-rank">Aprendiz</span>
+        </div>
+
+        <div class="hud-pill xp-bar-wrap" title="Experiencia hacia el siguiente rango">
+          <span>⚡ <strong id="hud-points">0</strong> pts</span>
+          <div class="xp-track">
+            <div class="xp-fill" id="hud-xp-fill"></div>
+          </div>
+        </div>
+
+        <div class="hud-pill" title="Progreso general del curso">
+          <span>📊</span>
+          <span>Progreso: <strong id="hud-progress">0%</strong></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       BARRA DE NAVEGACIÓN PRINCIPAL
+       ======================================================================== -->
+  <nav class="main-nav" aria-label="Navegación principal">
+    <div class="nav-list">
+      <button class="nav-btn active" data-tab="inicio" onclick="navigateTo('inicio')">
+        🏠 Inicio
+      </button>
+      <button class="nav-btn" data-tab="explorador" onclick="navigateTo('explorador')">
+        <span class="nav-status-dot" id="dot-sec1"></span>
+        1. Explorador Geométrico
+      </button>
+      <button class="nav-btn" data-tab="detective" onclick="navigateTo('detective')">
+        <span class="nav-status-dot" id="dot-sec2"></span>
+        2. Detective de Triángulos
+      </button>
+      <button class="nav-btn" data-tab="laboratorio" onclick="navigateTo('laboratorio')">
+        <span class="nav-status-dot" id="dot-sec3"></span>
+        3. Laboratorio de Ejercicios
+      </button>
+      <button class="nav-btn" data-tab="progreso" onclick="navigateTo('progreso')">
+        🏆 Mi Progreso y Medallas (<span id="nav-badge-count">0</span>/8)
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       CONTENIDO PRINCIPAL
+       ======================================================================== -->
+  <main class="app-main">
+
+    <!-- ======================================================================
+         VISTA 0: PANTALLA DE INICIO
+         ====================================================================== -->
+    <section id="view-inicio" class="view-section active">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-badge">✨ Matemáticas Interactivas • Secundaria</div>
+          <h1 class="hero-title">Explorando el Teorema de Pitágoras</h1>
+          <p class="hero-subtitle">
+            Descubre visualmente por qué la suma de los cuadrados de los catetos es igual al cuadrado de la hipotenusa. Experimenta, resuelve retos y conviértete en un <strong>Gran Maestro de Pitágoras</strong>.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
+            <button class="btn btn-hero" id="btn-start-journey" onclick="startJourney()">
+              🚀 Comenzar Aventura
+            </button>
+            <button class="btn btn-outline" onclick="navigateTo('progreso')">
+              🏅 Ver mis medallas
+            </button>
+          </div>
+        </div>
+
+        <!-- Ilustración SVG interactiva en el Hero -->
+        <div class="hero-interactive-box">
+          <svg id="hero-svg" viewBox="0 0 340 260" aria-label="Triángulo rectángulo interactivo">
+            <!-- Cuadrados ilustrativos dinámicos -->
+            <polygon id="hero-sq-a" fill="rgba(59, 130, 246, 0.22)" stroke="#3b82f6" stroke-width="2" />
+            <polygon id="hero-sq-b" fill="rgba(16, 185, 129, 0.22)" stroke="#10b981" stroke-width="2" />
+            <polygon id="hero-sq-c" fill="rgba(245, 158, 11, 0.24)" stroke="#f59e0b" stroke-width="2" />
+
+            <!-- Triángulo central -->
+            <polygon id="hero-tri" fill="#eef2ff" stroke="#1e1b4b" stroke-width="3" />
+
+            <!-- Símbolo ángulo recto -->
+            <polyline id="hero-right-angle" fill="none" stroke="#1e1b4b" stroke-width="2" />
+
+            <!-- Etiquetas de áreas -->
+            <text id="hero-txt-a" font-size="13" font-weight="800" fill="#1d4ed8" text-anchor="middle">a² = 9</text>
+            <text id="hero-txt-b" font-size="13" font-weight="800" fill="#047857" text-anchor="middle">b² = 16</text>
+            <text id="hero-txt-c" font-size="13" font-weight="800" fill="#b45309" text-anchor="middle">c² = 25</text>
+
+            <!-- Punto interactivo arrastrable/clicable -->
+            <circle id="hero-handle" cx="130" cy="95" r="11" fill="#4f46e5" stroke="#ffffff" stroke-width="3" style="cursor: pointer;" />
+          </svg>
+          <div class="hero-interactive-hint" id="hero-formula-readout">
+            👆 Haz clic o arrastra el punto morado: 3² + 4² = 5² (9 + 16 = 25)
+          </div>
+        </div>
+      </div>
+
+      <!-- Ruta de Aprendizaje Pedagógica -->
+      <h2 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 1rem; color: #1e1b4b;">
+        🗺️ Tu Ruta de Aprendizaje
+      </h2>
+      <div class="roadmap-grid">
+        <div class="roadmap-card" onclick="navigateTo('explorador')" style="border-top: 5px solid var(--sec1-color);">
+          <div>
+            <span class="roadmap-step" style="background: var(--sec1-soft); color: var(--sec1-color);">Paso 1 • Explorar</span>
+            <h3>Explorador Geométrico</h3>
+            <p>Manipula los catetos, observa cómo crecen los cuadrados y mueve las piezas para comprobar la igualdad de áreas.</p>
+          </div>
+          <strong style="color: var(--sec1-color); font-size: 0.9rem;">Ir al Explorador →</strong>
+        </div>
+
+        <div class="roadmap-card" onclick="navigateTo('detective')" style="border-top: 5px solid var(--sec2-color);">
+          <div>
+            <span class="roadmap-step" style="background: var(--sec2-soft); color: var(--sec2-color);">Paso 2 • Identificar</span>
+            <h3>Detective de Triángulos</h3>
+            <p>Aprende a distinguir la hipotenusa y los catetos opuesto y adyacente sin importar cómo esté girado el triángulo.</p>
+          </div>
+          <strong style="color: var(--sec2-color); font-size: 0.9rem;">Ir al Detective →</strong>
+        </div>
+
+        <div class="roadmap-card" onclick="navigateTo('laboratorio')" style="border-top: 5px solid var(--sec3-color);">
+          <div>
+            <span class="roadmap-step" style="background: var(--sec3-soft); color: var(--sec3-color);">Paso 3 • Aplicar</span>
+            <h3>Laboratorio de Ejercicios</h3>
+            <p>Supera 3 niveles de dificultad con problemas aleatorios, ilustraciones dinámicas y explicación paso a paso.</p>
+          </div>
+          <strong style="color: var(--sec3-color); font-size: 0.9rem;">Ir al Laboratorio →</strong>
+        </div>
+
+        <div class="roadmap-card" onclick="navigateTo('progreso')" style="border-top: 5px solid var(--sec4-color);">
+          <div>
+            <span class="roadmap-step" style="background: var(--sec4-soft); color: var(--sec4-color);">Paso 4 • Dominar</span>
+            <h3>Progreso y Medallas</h3>
+            <p>Consulta tu precisión, racha de aciertos y desbloquea las 8 medallas especiales del Teorema de Pitágoras.</p>
+          </div>
+          <strong style="color: var(--sec4-color); font-size: 0.9rem;">Ver Estadísticas →</strong>
+        </div>
+      </div>
+
+      <!-- Resumen rápido de gamificación -->
+      <div class="home-summary-bar">
+        <div class="summary-stat">
+          <div class="summary-icon" style="background: #fef3c7; color: #d97706;">⭐</div>
+          <div>
+            <div style="font-size: 1.35rem; font-weight: 900;" id="home-points">0</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Puntos Totales</div>
+          </div>
+        </div>
+        <div class="summary-stat">
+          <div class="summary-icon" style="background: #ede9fe; color: #7c3aed;">🏅</div>
+          <div>
+            <div style="font-size: 1.35rem; font-weight: 900;" id="home-badges">0 / 8</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Medallas Ganadas</div>
+          </div>
+        </div>
+        <div class="summary-stat">
+          <div class="summary-icon" style="background: #d1fae5; color: #059669;">📈</div>
+          <div>
+            <div style="font-size: 1.35rem; font-weight: 900;" id="home-progress">0%</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Progreso General</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VISTA 1: EXPLORADOR DE LA DEMOSTRACIÓN DE PITÁGORAS
+         ====================================================================== -->
+    <section id="view-explorador" class="view-section">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h1 style="color: var(--sec1-color);">📐 1. Explorador Geométrico</h1>
+          <p>Modifica los catetos y observa cómo la suma de sus áreas llena exactamente el cuadrado de la hipotenusa.</p>
+        </div>
+      </div>
+
+      <div class="explorer-layout">
+        <!-- Escenario SVG Interactivo -->
+        <div class="svg-stage">
+          <svg id="explorer-svg" viewBox="0 0 540 460" aria-label="Demostración visual del Teorema de Pitágoras">
+            <!-- Cuadrado sobre cateto a (izquierda) -->
+            <g id="exp-group-a">
+              <polygon id="exp-sq-a" fill="rgba(59, 130, 246, 0.25)" stroke="#2563eb" stroke-width="2.5" />
+              <g id="exp-grid-a"></g>
+              <text id="exp-label-sq-a" font-size="14" font-weight="800" fill="#1d4ed8" text-anchor="middle"></text>
+            </g>
+
+            <!-- Cuadrado sobre cateto b (abajo) -->
+            <g id="exp-group-b">
+              <polygon id="exp-sq-b" fill="rgba(16, 185, 129, 0.25)" stroke="#059669" stroke-width="2.5" />
+              <g id="exp-grid-b"></g>
+              <text id="exp-label-sq-b" font-size="14" font-weight="800" fill="#047857" text-anchor="middle"></text>
+            </g>
+
+            <!-- Cuadrado sobre hipotenusa c (inclinado) -->
+            <g id="exp-group-c">
+              <polygon id="exp-sq-c" fill="rgba(245, 158, 11, 0.16)" stroke="#d97706" stroke-width="3" />
+              <!-- Piezas animadas de disección que viajan hacia c² -->
+              <polygon id="dissect-piece-a" fill="rgba(59, 130, 246, 0.72)" stroke="#1d4ed8" stroke-width="1.5" />
+              <polygon id="dissect-piece-b" fill="rgba(16, 185, 129, 0.72)" stroke="#047857" stroke-width="1.5" />
+              <text id="exp-label-sq-c" font-size="15" font-weight="900" fill="#92400e" text-anchor="middle"></text>
+            </g>
+
+            <!-- Triángulo Rectángulo Central -->
+            <polygon id="exp-triangle" fill="#ffffff" stroke="#0f172a" stroke-width="3.5" />
+            <polyline id="exp-right-angle" fill="none" stroke="#0f172a" stroke-width="2.5" />
+
+            <!-- Etiquetas de los lados a, b, c -->
+            <text id="exp-side-a" font-size="15" font-weight="900" fill="#1d4ed8"></text>
+            <text id="exp-side-b" font-size="15" font-weight="900" fill="#047857"></text>
+            <text id="exp-side-c" font-size="15" font-weight="900" fill="#b45309"></text>
+          </svg>
+
+          <!-- Ecuación dinámica en tiempo real -->
+          <div class="formula-banner" id="exp-formula-banner">
+            <span class="pill-a">a² = <span id="val-a2">9</span></span>
+            <span>+</span>
+            <span class="pill-b">b² = <span id="val-b2">16</span></span>
+            <span>=</span>
+            <span style="background:#e2e8f0; padding:0.25rem 0.65rem; border-radius:8px;">Suma: <span id="val-sum">25</span></span>
+            <span>=</span>
+            <span class="pill-c">c² = <span id="val-c2">25</span></span>
+          </div>
+        </div>
+
+        <!-- Panel de Controles y Explicación Paso a Paso -->
+        <div class="card">
+          <h3 style="margin-bottom: 1rem; font-size: 1.15rem;">🎛️ Manipula los Catetos</h3>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span style="color: #1d4ed8;">Cateto a (vertical):</span>
+              <span><strong id="lbl-a">3</strong> unidades</span>
+            </div>
+            <input type="range" id="slider-a" min="3" max="12" step="1" value="3">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span style="color: #047857;">Cateto b (horizontal):</span>
+              <span><strong id="lbl-b">4</strong> unidades</span>
+            </div>
+            <input type="range" id="slider-b" min="3" max="12" step="1" value="4">
+          </div>
+
+          <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-weight: 700; color: #92400e;">Hipotenusa c = √(a² + b²):</span>
+            <span style="font-size: 1.25rem; font-weight: 900; color: #b45309;" id="lbl-c">5.00</span>
+          </div>
+
+          <div class="control-group">
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem;">
+              ⚡ Prueba ternas pitagóricas exactas:
+            </div>
+            <div class="triples-row">
+              <button class="btn btn-outline btn-sm" onclick="setExplorerValues(3, 4)">3 - 4 - 5</button>
+              <button class="btn btn-outline btn-sm" onclick="setExplorerValues(6, 8)">6 - 8 - 10</button>
+              <button class="btn btn-outline btn-sm" onclick="setExplorerValues(5, 12)">5 - 12 - 13</button>
+              <button class="btn btn-outline btn-sm" onclick="setExplorerValues(8, 6)">8 - 6 - 10</button>
+            </div>
+          </div>
+
+          <!-- Control de demostración visual de áreas -->
+          <div class="control-group" style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+            <div class="control-label">
+              <span>🧩 Trasladar áreas hacia c²:</span>
+              <span id="dissect-pct">0%</span>
+            </div>
+            <input type="range" id="slider-dissect" min="0" max="100" value="0">
+            <div style="margin-top: 0.6rem; display: flex; gap: 0.5rem;">
+              <button class="btn btn-sec1 btn-sm" style="flex: 1;" onclick="animateDissection()">
+                ▶️ Animar Equivalencia Visual
+              </button>
+              <button class="btn btn-outline btn-sm" onclick="resetDissection()">
+                ↺ Reiniciar
+              </button>
+            </div>
+          </div>
+
+          <!-- Explicación pedagógica paso a paso -->
+          <div class="proof-box">
+            <div class="step-indicator">
+              <div class="step-dot active" id="pdot-0"></div>
+              <div class="step-dot" id="pdot-1"></div>
+              <div class="step-dot" id="pdot-2"></div>
+            </div>
+            <h4 id="proof-step-title" style="color: #0369a1; margin-bottom: 0.4rem;">Paso 1 de 3: No sumes lados, ¡suma áreas!</h4>
+            <p id="proof-step-text" style="font-size: 0.93rem; color: #0c4a6e; margin-bottom: 0.85rem;">
+              Si sumas las longitudes de los catetos (3 + 4 = 7), el resultado es mayor que la hipotenusa (5). El secreto de Pitágoras es construir <strong>cuadrados</strong> sobre cada lado.
+            </p>
+            <div style="display: flex; justify-content: space-between; gap: 0.5rem;">
+              <button class="btn btn-outline btn-sm" id="btn-proof-prev" onclick="changeProofStep(-1)" disabled>← Anterior</button>
+              <button class="btn btn-sec1 btn-sm" id="btn-proof-next" onclick="changeProofStep(1)">Siguiente Paso →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VISTA 2: IDENTIFICACIÓN DE CATETOS E HIPOTENUSA ("DETECTIVE")
+         ====================================================================== -->
+    <section id="view-detective" class="view-section">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h1 style="color: var(--sec2-color);">🔍 2. Detective de Triángulos</h1>
+          <p>Domina la identificación de la hipotenusa y los catetos sin importar la orientación del triángulo.</p>
+        </div>
+
+        <div class="mode-switch">
+          <button class="mode-btn active" id="btn-mode-explore" onclick="setDetectiveMode('explore')">
+            🧭 Modo Exploración Libre
+          </button>
+          <button class="mode-btn" id="btn-mode-challenge" onclick="setDetectiveMode('challenge')">
+            🎯 Mini-Desafío (Reto)
+          </button>
+        </div>
+      </div>
+
+      <div class="detective-grid">
+        <!-- Lienzo SVG interactivo -->
+        <div class="svg-stage" style="border-color: #a7f3d0;">
+          <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);" id="detective-orientation-label">
+              Orientación: Clásica (ángulo recto abajo a la izquierda)
+            </span>
+            <button class="btn btn-outline btn-sm" onclick="nextDetectiveTriangle()">
+              🔄 Girar / Cambiar Triángulo
+            </button>
+          </div>
+
+          <svg id="detective-svg" viewBox="0 0 400 340" aria-label="Triángulo rectángulo interactivo para identificar lados">
+            <!-- Relleno suave del triángulo -->
+            <polygon id="det-tri-fill" fill="#f8fafc" />
+
+            <!-- Arco del ángulo de referencia θ -->
+            <path id="det-angle-arc" fill="rgba(124, 58, 237, 0.18)" stroke="#7c3aed" stroke-width="2.5" />
+            <text id="det-angle-label" font-size="16" font-weight="900" fill="#6d28d9">θ</text>
+
+            <!-- Símbolo del ángulo recto (90°) -->
+            <polyline id="det-right-angle" fill="none" stroke="#0f172a" stroke-width="3" />
+            <circle id="det-right-dot" r="3" fill="#0f172a" />
+
+            <!-- Lados clicables (áreas de toque anchas + líneas visibles) -->
+            <g class="clickable-side" onclick="handleSideClick('hipotenusa')">
+              <line id="det-hit-hyp" stroke="transparent" stroke-width="28" stroke-linecap="round" />
+              <line id="det-line-hyp" stroke="#64748b" stroke-width="7" stroke-linecap="round" />
+            </g>
+
+            <g class="clickable-side" onclick="handleSideClick('opuesto')">
+              <line id="det-hit-opp" stroke="transparent" stroke-width="28" stroke-linecap="round" />
+              <line id="det-line-opp" stroke="#64748b" stroke-width="7" stroke-linecap="round" />
+            </g>
+
+            <g class="clickable-side" onclick="handleSideClick('adyacente')">
+              <line id="det-hit-adj" stroke="transparent" stroke-width="28" stroke-linecap="round" />
+              <line id="det-line-adj" stroke="#64748b" stroke-width="7" stroke-linecap="round" />
+            </g>
+
+            <!-- Etiquetas de letras de lados -->
+            <text id="det-lbl-hyp" font-size="15" font-weight="800" fill="#334155" text-anchor="middle"></text>
+            <text id="det-lbl-opp" font-size="15" font-weight="800" fill="#334155" text-anchor="middle"></text>
+            <text id="det-lbl-adj" font-size="15" font-weight="800" fill="#334155" text-anchor="middle"></text>
+          </svg>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 0.5rem; font-size: 0.85rem; font-weight: 700;">
+            <span style="color: #d97706;">🟠 Hipotenusa</span>
+            <span style="color: #2563eb;">🔵 Cateto Opuesto a θ</span>
+            <span style="color: #059669;">🟢 Cateto Adyacente a θ</span>
+          </div>
+        </div>
+
+        <!-- Panel Derecho: Explicación o Desafío -->
+        <div class="card">
+          <!-- Contenedor Modo Exploración -->
+          <div id="detective-explore-panel">
+            <h3 style="margin-bottom: 0.5rem;">👆 Haz clic sobre cualquier lado del triángulo</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem;">
+              Observa dónde está el cuadrito del <strong>ángulo recto (90°)</strong> y dónde está marcado el <strong>ángulo de referencia θ</strong>.
+            </p>
+
+            <div class="feedback-panel" id="detective-explore-feedback">
+              <div style="font-weight: 800; font-size: 1.05rem; margin-bottom: 0.35rem;">💡 Pista de Detective:</div>
+              <p style="font-size: 0.95rem;">
+                Selecciona uno de los tres lados en la figura de la izquierda para descubrir su nombre y función geométrica.
+              </p>
+            </div>
+          </div>
+
+          <!-- Contenedor Modo Desafío -->
+          <div id="detective-challenge-panel" style="display: none;">
+            <div class="challenge-target-banner">
+              <div>
+                <div style="font-size: 0.8rem; text-transform: uppercase; opacity: 0.9; font-weight: 700;">
+                  Reto <span id="challenge-step-num">1</span> de 3
+                </div>
+                <div style="font-size: 1.15rem; font-weight: 900;" id="challenge-prompt">
+                  Haz clic en: LA HIPOTENUSA
+                </div>
+              </div>
+              <div style="font-size: 1.8rem;">🎯</div>
+            </div>
+
+            <div class="feedback-panel" id="detective-challenge-feedback">
+              <p style="font-weight: 600;">
+                Analiza la posición del ángulo de 90° y del ángulo θ, y haz clic directamente sobre el lado pedido en el triángulo.
+              </p>
+            </div>
+
+            <div style="margin-top: 1rem; display: flex; justify-content: flex-end;">
+              <button class="btn btn-sec2" id="btn-next-challenge" style="display: none;" onclick="advanceChallenge()">
+                Siguiente Pregunta →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VISTA 3: LABORATORIO DE EJERCICIOS ALEATORIOS
+         ====================================================================== -->
+    <section id="view-laboratorio" class="view-section">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h1 style="color: var(--sec3-color);">🧪 3. Laboratorio de Ejercicios</h1>
+          <p>Pon a prueba tus conocimientos con problemas generados aleatoriamente y explicación paso a paso.</p>
+        </div>
+
+        <div class="hud-pill" style="background: #fef3c7; color: #92400e; border-color: #fcd34d;">
+          <span>🔥 Racha actual: <strong id="lab-streak">0</strong></span>
+        </div>
+      </div>
+
+      <!-- Selector de 3 Niveles -->
+      <div class="level-selector">
+        <div class="level-card active" id="lvl-card-1" onclick="selectLabLevel(1)">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+            <span style="font-weight: 800; color: #b45309;">🥉 Nivel 1: Principiante</span>
+            <span style="font-size: 0.82rem; font-weight: 700; background: #fef3c7; padding: 0.15rem 0.5rem; border-radius: 999px;" id="lvl-prog-1">0/3</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Hipotenusa con enteros pequeños y ternas pitagóricas.</p>
+        </div>
+
+        <div class="level-card" id="lvl-card-2" onclick="selectLabLevel(2)">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+            <span style="font-weight: 800; color: #475569;">🥈 Nivel 2: Intermedio</span>
+            <span style="font-size: 0.82rem; font-weight: 700; background: #f1f5f9; padding: 0.15rem 0.5rem; border-radius: 999px;" id="lvl-prog-2">0/3</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Cálculo de catetos y problemas de la vida cotidiana.</p>
+        </div>
+
+        <div class="level-card" id="lvl-card-3" onclick="selectLabLevel(3)">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+            <span style="font-weight: 800; color: #d97706;">🥇 Nivel 3: Avanzado</span>
+            <span style="font-size: 0.82rem; font-weight: 700; background: #fef3c7; padding: 0.15rem 0.5rem; border-radius: 999px;" id="lvl-prog-3">0/3</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Distancias reales, datos extra y resultados decimales.</p>
+        </div>
+      </div>
+
+      <!-- Área de trabajo del ejercicio -->
+      <div class="exercise-workspace">
+        <!-- Ilustración dinámica del problema -->
+        <div class="svg-stage" style="border-color: #fde68a;">
+          <div style="font-size: 0.85rem; font-weight: 700; color: #92400e; margin-bottom: 0.5rem;" id="ex-context-tag">
+            📐 Representación Geométrica
+          </div>
+          <svg id="exercise-svg" viewBox="0 0 380 280" aria-label="Diagrama del ejercicio actual"></svg>
+        </div>
+
+        <!-- Enunciado, Entrada y Solución -->
+        <div class="card">
+          <div class="problem-statement" id="ex-statement">
+            Cargando ejercicio...
+          </div>
+
+          <!-- Entrada numérica (para problemas de cálculo) -->
+          <div id="ex-numeric-area" class="answer-form">
+            <label for="ex-answer-input" style="font-weight: 700;">Tu respuesta:</label>
+            <input type="number" step="any" id="ex-answer-input" class="number-input" placeholder="Ej. 5" onkeydown="if(event.key==='Enter') checkExerciseAnswer()">
+            <span id="ex-unit-label" style="font-weight: 700; color: var(--text-muted);">cm</span>
+          </div>
+
+          <!-- Botones de opción múltiple (para preguntas de reconocimiento) -->
+          <div id="ex-choice-area" class="choice-grid" style="display: none;"></div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem;">
+            <button class="btn btn-sec3" id="btn-check-ex" onclick="checkExerciseAnswer()">
+              ✅ Comprobar Respuesta
+            </button>
+            <button class="btn btn-outline" onclick="generateNewExercise()">
+              🎲 Nuevo Ejercicio
+            </button>
+          </div>
+
+          <!-- Retroalimentación inmediata -->
+          <div id="ex-feedback" class="feedback-panel" style="display: none; margin-top: 1.25rem; min-height: auto;"></div>
+
+          <!-- Procedimiento explicado paso a paso -->
+          <div id="ex-solution-box" class="step-solution" style="display: none;">
+            <h4>📝 Procedimiento paso a paso:</h4>
+            <div id="ex-solution-steps"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VISTA 4: PANEL DE SEGUIMIENTO Y MEDALLAS
+         ====================================================================== -->
+    <section id="view-progreso" class="view-section">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h1 style="color: var(--sec4-color);">🏆 4. Mi Progreso y Medallas</h1>
+          <p>Tu historial de aprendizaje se guarda automáticamente en este navegador.</p>
+        </div>
+
+        <button class="btn btn-outline btn-sm" style="color: var(--error); border-color: #fecaca;" onclick="openResetModal()">
+          🗑️ Reiniciar Progreso
+        </button>
+      </div>
+
+      <!-- Estadísticas numéricas -->
+      <div class="stats-overview">
+        <div class="stat-box">
+          <div class="stat-value" id="stat-points">0</div>
+          <div class="stat-label">Puntos Acumulados</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" style="color: #059669;" id="stat-correct">0</div>
+          <div class="stat-label">Respuestas Correctas</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" style="color: #dc2626;" id="stat-wrong">0</div>
+          <div class="stat-label">Respuestas Incorrectas</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" style="color: #0284c7;" id="stat-accuracy">0%</div>
+          <div class="stat-label">Porcentaje de Precisión</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" style="color: #d97706;" id="stat-best-streak">0</div>
+          <div class="stat-label">Mejor Racha</div>
+        </div>
+      </div>
+
+      <!-- Estado de las secciones -->
+      <div class="card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem;">📋 Estado por Sección</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;" id="section-status-list">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Galería de Medallas y Trofeos -->
+      <h2 style="font-size: 1.35rem; font-weight: 800; color: #1e1b4b;">🎖️ Vitrina de Medallas y Trofeos</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 0.5rem;">
+        Completa exploraciones, retos y ejercicios para desbloquear todas las insignias.
+      </p>
+      <div class="badges-grid" id="badges-gallery">
+        <!-- Renderizado dinámicamente -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Contenedor de Notificaciones Toast -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Modal de Confirmación para Reiniciar Progreso -->
+  <div class="modal-backdrop" id="reset-modal">
+    <div class="modal-box">
+      <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">⚠️</div>
+      <h3 style="margin-bottom: 0.5rem;">¿Reiniciar todo tu progreso?</h3>
+      <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
+        Se borrarán tus puntos, medallas desbloqueadas y estadísticas de ejercicios. Esta acción no se puede deshacer.
+      </p>
+      <div style="display: flex; gap: 0.75rem; justify-content: center;">
+        <button class="btn btn-outline" onclick="closeResetModal()">Cancelar</button>
+        <button class="btn" style="background: var(--error); color: white;" onclick="confirmResetProgress()">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       LÓGICA DE LA APLICACIÓN (JAVASCRIPT VANILLA MODULAR)
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. ESTADO GLOBAL Y PERSISTENCIA EN LOCALSTORAGE
+       ======================================================================== */
+    const STORAGE_KEY = 'pitagoras_lab_progress_v1';
+
+    const DEFAULT_STATE = {
+      points: 0,
+      unlockedBadges: [], // IDs de medallas desbloqueadas
+      // Métricas Sección 1: Explorador
+      explorerMeasuresTried: ['3-4'],
+      explorerProofCompleted: false,
+      // Métricas Sección 2: Detective
+      detectiveHypCorrect: 0,
+      detectiveChallengeCompleted: false,
+      // Métricas Sección 3: Laboratorio
+      exercisesTotal: 0,
+      exercisesCorrect: 0,
+      exercisesWrong: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+      levelCorrect: { 1: 0, 2: 0, 3: 0 },
+      lastSection: 'inicio'
+    };
+
+    let appState = loadState();
+
+    // Catálogo de 8 Medallas y Trofeos
+    const BADGES_CATALOG = [
+      {
+        id: 'curioso_geometrico',
+        icon: '🧭',
+        title: 'Curioso Geométrico',
+        desc: 'Experimentaste con al menos 4 medidas diferentes en el Explorador.',
+        hint: 'Mueve los deslizadores del Explorador Geométrico con 4 medidas distintas.'
+      },
+      {
+        id: 'cazador_ternas',
+        icon: '💎',
+        title: 'Cazador de Ternas',
+        desc: 'Descubriste una terna pitagórica exacta en el Explorador.',
+        hint: 'Prueba una terna pitagórica (como 5-12-13 o 6-8-10) en el Explorador.'
+      },
+      {
+        id: 'arquitecto_areas',
+        icon: '🏛️',
+        title: 'Arquitecto de Áreas',
+        desc: 'Completaste la demostración paso a paso de la equivalencia de áreas.',
+        hint: 'Lee los 3 pasos de la demostración y activa la animación de áreas en la Sección 1.'
+      },
+      {
+        id: 'ojo_halcon',
+        icon: '🦅',
+        title: 'Ojo de Halcón',
+        desc: 'Identificaste correctamente la hipotenusa 3 veces.',
+        hint: 'Encuentra la hipotenusa 3 veces en el Detective de Triángulos.'
+      },
+      {
+        id: 'detective_triangulos',
+        icon: '🕵️',
+        title: 'Detective de Triángulos',
+        desc: 'Superaste el Mini-Desafío completo de identificación de lados.',
+        hint: 'Completa las 3 preguntas seguidas del Mini-Desafío en la Sección 2.'
+      },
+      {
+        id: 'medalla_bronce',
+        icon: '🥉',
+        title: 'Pitágoras Bronce',
+        desc: 'Resolviste correctamente 3 ejercicios del Nivel Principiante.',
+        hint: 'Consigue 3 aciertos en el Nivel 1 del Laboratorio.'
+      },
+      {
+        id: 'medalla_plata',
+        icon: '🥈',
+        title: 'Pitágoras Plata',
+        desc: 'Resolviste correctamente 3 ejercicios del Nivel Intermedio.',
+        hint: 'Consigue 3 aciertos en el Nivel 2 del Laboratorio.'
+      },
+      {
+        id: 'gran_maestro',
+        icon: '👑',
+        title: 'Gran Maestro de Pitágoras',
+        desc: '¡Dominaste los 3 niveles (incluyendo Nivel Avanzado)!',
+        hint: 'Completa 3 aciertos en cada uno de los 3 niveles del Laboratorio.'
+      }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          levelCorrect: { ...DEFAULT_STATE.levelCorrect, ...(parsed.levelCorrect || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignorar si el almacenamiento está restringido
+      }
+      updateHUD();
+    }
+
+    /* ========================================================================
+       2. SISTEMA DE GAMIFICACIÓN, PUNTOS, MEDALLAS Y NOTIFICACIONES TOAST
+       ======================================================================== */
+    function addPoints(amount, reason) {
+      appState.points += amount;
+      saveState();
+      showToast(`+${amount} pts`, reason, false);
+    }
+
+    function unlockBadge(badgeId) {
+      if (appState.unlockedBadges.includes(badgeId)) return;
+      const badge = BADGES_CATALOG.find(b => b.id === badgeId);
+      if (!badge) return;
+
+      appState.unlockedBadges.push(badgeId);
+      appState.points += 50; // Bonificación por medalla
+      saveState();
+      showToast(`🏅 ¡Medalla Desbloqueada! (+50 pts)`, `${badge.icon} ${badge.title}: ${badge.desc}`, true);
+    }
+
+    function showToast(title, message, isBadge = false) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${isBadge ? 'badge-toast' : ''}`;
+      toast.innerHTML = `
+        <div style="font-size: 1.5rem;">${isBadge ? '🎉' : '⭐'}</div>
+        <div>
+          <div style="font-weight: 800; font-size: 0.92rem;">${title}</div>
+          <div style="font-size: 0.83rem; opacity: 0.92;">${message}</div>
+        </div>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(120%)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 320);
+      }, 3800);
+    }
+
+    function calculateOverallProgress() {
+      // 4 hitos principales de 25% cada uno
+      let pct = 0;
+      if (appState.explorerProofCompleted) pct += 25;
+      else if (appState.explorerMeasuresTried.length >= 2) pct += 10;
+
+      if (appState.detectiveChallengeCompleted) pct += 25;
+      else if (appState.detectiveHypCorrect > 0) pct += 10;
+
+      const lvl1Done = appState.levelCorrect[1] >= 3;
+      const lvl2Done = appState.levelCorrect[2] >= 3;
+      const lvl3Done = appState.levelCorrect[3] >= 3;
+
+      if (lvl1Done) pct += 15;
+      if (lvl2Done) pct += 15;
+      if (lvl3Done) pct += 20;
+
+      return Math.min(100, pct);
+    }
+
+    function getRankInfo(pts) {
+      if (pts >= 600) return { name: 'Gran Maestro 👑', next: 1000, prev: 600 };
+      if (pts >= 350) return { name: 'Estratega Pitagórico 🥇', next: 600, prev: 350 };
+      if (pts >= 150) return { name: 'Explorador Geométrico 🧭', next: 350, prev: 150 };
+      return { name: 'Aprendiz 🌱', next: 150, prev: 0 };
+    }
+
+    function updateHUD() {
+      const rank = getRankInfo(appState.points);
+      const xpPct = Math.min(100, Math.round(((appState.points - rank.prev) / (rank.next - rank.prev)) * 100));
+      const progressPct = calculateOverallProgress();
+
+      document.getElementById('hud-rank').textContent = rank.name;
+      document.getElementById('hud-points').textContent = appState.points;
+      document.getElementById('hud-xp-fill').style.width = `${xpPct}%`;
+      document.getElementById('hud-progress').textContent = `${progressPct}%`;
+
+      // Resumen en Inicio
+      document.getElementById('home-points').textContent = appState.points;
+      document.getElementById('home-badges').textContent = `${appState.unlockedBadges.length} / ${BADGES_CATALOG.length}`;
+      document.getElementById('home-progress').textContent = `${progressPct}%`;
+      document.getElementById('nav-badge-count').textContent = appState.unlockedBadges.length;
+
+      // Indicadores verdes en navegación
+      document.getElementById('dot-sec1').classList.toggle('done', appState.explorerProofCompleted);
+      document.getElementById('dot-sec2').classList.toggle('done', appState.detectiveChallengeCompleted);
+      document.getElementById('dot-sec3').classList.toggle('done',
+        appState.levelCorrect[1] >= 3 && appState.levelCorrect[2] >= 3 && appState.levelCorrect[3] >= 3
+      );
+
+      // Texto botón inicio
+      const startBtn = document.getElementById('btn-start-journey');
+      if (progressPct > 0 && progressPct < 100) {
+        startBtn.innerHTML = '▶️ Continuar Aprendiendo';
+      } else if (progressPct === 100) {
+        startBtn.innerHTML = '🏆 Repasar como Maestro';
+      } else {
+        startBtn.innerHTML = '🚀 Comenzar Aventura';
+      }
+
+      // Actualizar contadores de niveles en Laboratorio
+      for (let lvl = 1; lvl <= 3; lvl++) {
+        const count = Math.min(3, appState.levelCorrect[lvl]);
+        const el = document.getElementById(`lvl-prog-${lvl}`);
+        if (el) el.textContent = `${count}/3 ${count >= 3 ? '✅' : ''}`;
+      }
+      document.getElementById('lab-streak').textContent = appState.currentStreak;
+    }
+
+    /* ========================================================================
+       3. NAVEGACIÓN ENTRE VISTAS
+       ======================================================================== */
+    function navigateTo(sectionId) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+      const targetSec = document.getElementById(`view-${sectionId}`);
+      const targetBtn = document.querySelector(`.nav-btn[data-tab="${sectionId}"]`);
+
+      if (targetSec) targetSec.classList.add('active');
+      if (targetBtn) targetBtn.classList.add('active');
+
+      if (sectionId !== 'inicio') {
+        appState.lastSection = sectionId;
+        saveState();
+      }
+
+      if (sectionId === 'progreso') {
+        renderProgressDashboard();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startJourney() {
+      if (appState.lastSection && appState.lastSection !== 'inicio') {
+        navigateTo(appState.lastSection);
+      } else {
+        navigateTo('explorador');
+      }
+    }
+
+    /* ========================================================================
+       4. HERO INTERACTIVO EN PANTALLA DE INICIO
+       ======================================================================== */
+    function initHeroInteractive() {
+      const svg = document.getElementById('hero-svg');
+      const handle = document.getElementById('hero-handle');
+      let dragging = false;
+
+      // Vértice fijo inferior izquierdo (130, 185), vértice inferior derecho (250, 185) -> b = 120px (4 unidades)
+      const x0 = 130, y0 = 185, x1 = 250;
+
+      function updateHero(yTop) {
+        // Limitar altura entre 65 y 155
+        const clampedY = Math.max(65, Math.min(155, yTop));
+        handle.setAttribute('cy', clampedY);
+
+        const pixA = y0 - clampedY; // altura en px
+        const pixB = x1 - x0;       // base en px (120)
+
+        // Escala 30px = 1 unidad
+        const unitA = +(pixA / 30).toFixed(1);
+        const unitB = 4.0;
+        const unitC = +Math.hypot(unitA, unitB).toFixed(2);
+
+        const areaA = +(unitA * unitA).toFixed(1);
+        const areaB = 16;
+        const areaC = +(areaA + areaB).toFixed(1);
+
+        // Triángulo
+        document.getElementById('hero-tri').setAttribute('points', `${x0},${clampedY} ${x0},${y0} ${x1},${y0}`);
+        document.getElementById('hero-right-angle').setAttribute('points', `${x0},${y0 - 14} ${x0 + 14},${y0 - 14} ${x0 + 14},${y0}`);
+
+        // Cuadrado a (izquierda)
+        document.getElementById('hero-sq-a').setAttribute('points',
+          `${x0 - pixA},${clampedY} ${x0},${clampedY} ${x0},${y0} ${x0 - pixA},${y0}`
+        );
+        const txtA = document.getElementById('hero-txt-a');
+        txtA.setAttribute('x', x0 - pixA / 2);
+        txtA.setAttribute('y', clampedY + pixA / 2 + 5);
+        txtA.textContent = `a²=${areaA}`;
+
+        // Cuadrado b (abajo, escala reducida visualmente para caber bien)
+        const bDraw = 55;
+        document.getElementById('hero-sq-b').setAttribute('points',
+          `${x0},${y0} ${x1},${y0} ${x1},${y0 + bDraw} ${x0},${y0 + bDraw}`
+        );
+        const txtB = document.getElementById('hero-txt-b');
+        txtB.setAttribute('x', x0 + pixB / 2);
+        txtB.setAttribute('y', y0 + bDraw / 2 + 5);
+        txtB.textContent = `b² = 16`;
+
+        // Cuadrado c (sobre hipotenusa, proyectado hacia arriba-derecha)
+        const dx = x1 - x0;
+        const dy = y0 - clampedY;
+        // Vector perpendicular hacia afuera (dy, -dx) escalado suavemente para encajar en el SVG
+        const scaleC = 0.45;
+        const nx = dy * scaleC;
+        const ny = -dx * scaleC;
+        document.getElementById('hero-sq-c').setAttribute('points',
+          `${x0},${clampedY} ${x1},${y0} ${x1 + nx},${y0 + ny} ${x0 + nx},${clampedY + ny}`
+        );
+        const txtC = document.getElementById('hero-txt-c');
+        txtC.setAttribute('x', (x0 + x1) / 2 + nx / 2);
+        txtC.setAttribute('y', (clampedY + y0) / 2 + ny / 2 + 4);
+        txtC.textContent = `c²=${areaC}`;
+
+        document.getElementById('hero-formula-readout').textContent =
+          `👆 Arrastra el punto: ${unitA}² + 4² = ${unitC}²  (${areaA} + 16 = ${areaC})`;
+      }
+
+      function getSvgY(evt) {
+        const rect = svg.getBoundingClientRect();
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return ((clientY - rect.top) / rect.height) * 260;
+      }
+
+      handle.addEventListener('mousedown', () => dragging = true);
+      handle.addEventListener('touchstart', (e) => { dragging = true; e.preventDefault(); }, { passive: false });
+      window.addEventListener('mouseup', () => dragging = false);
+      window.addEventListener('touchend', () => dragging = false);
+
+      svg.addEventListener('mousemove', (e) => { if (dragging) updateHero(getSvgY(e)); });
+      svg.addEventListener('touchmove', (e) => { if (dragging) { updateHero(getSvgY(e)); e.preventDefault(); } }, { passive: false });
+      svg.addEventListener('click', (e) => updateHero(getSvgY(e)));
+
+      updateHero(95); // Inicia en 3-4-5
+    }
+
+    /* ========================================================================
+       5. SECCIÓN 1: EXPLORADOR GEOMÉTRICO Y DEMOSTRACIÓN VISUAL
+       ======================================================================== */
+    const PROOF_STEPS = [
+      {
+        title: 'Paso 1 de 3: No sumes lados, ¡suma áreas!',
+        text: 'Si sumas las longitudes de los catetos directamente, obtienes un número mayor que la hipotenusa. El Teorema de Pitágoras funciona porque compara las ÁREAS de los cuadrados construidos sobre cada lado.'
+      },
+      {
+        title: 'Paso 2 de 3: Dos cuadrados pequeños = Uno grande',
+        text: 'El cuadrado azul tiene área a × a = a². El cuadrado verde tiene área b × b = b². Juntos contienen exactamente la misma cantidad de superficie que el cuadrado naranja c².'
+      },
+      {
+        title: 'Paso 3 de 3: ¡Compruébalo moviendo las piezas!',
+        text: 'Usa el botón "Animar Equivalencia Visual" para trasladar las áreas a² y b² dentro de c². Por eso, si conoces dos lados de un triángulo rectángulo, siempre puedes calcular el tercero.'
+      }
+    ];
+
+    let currentProofStep = 0;
+    let dissectAnimId = null;
+
+    function initExplorer() {
+      const sliderA = document.getElementById('slider-a');
+      const sliderB = document.getElementById('slider-b');
+      const sliderDissect = document.getElementById('slider-dissect');
+
+      sliderA.addEventListener('input', onExplorerChange);
+      sliderB.addEventListener('input', onExplorerChange);
+      sliderDissect.addEventListener('input', renderExplorer);
+
+      renderExplorer();
+    }
+
+    function setExplorerValues(a, b) {
+      document.getElementById('slider-a').value = a;
+      document.getElementById('slider-b').value = b;
+      onExplorerChange();
+    }
+
+    function onExplorerChange() {
+      const a = parseInt(document.getElementById('slider-a').value, 10);
+      const b = parseInt(document.getElementById('slider-b').value, 10);
+      const key = `${a}-${b}`;
+
+      if (!appState.explorerMeasuresTried.includes(key)) {
+        appState.explorerMeasuresTried.push(key);
+        addPoints(10, `Exploraste las medidas a=${a}, b=${b}`);
+        if (appState.explorerMeasuresTried.length >= 4) {
+          unlockBadge('curioso_geometrico');
+        }
+      }
+
+      // Verificar si es terna pitagórica exacta
+      const c = Math.hypot(a, b);
+      if (Number.isInteger(c) && key !== '3-4') {
+        unlockBadge('cazador_ternas');
+      }
+
+      renderExplorer();
+    }
+
+    function renderExplorer() {
+      const a = parseInt(document.getElementById('slider-a').value, 10);
+      const b = parseInt(document.getElementById('slider-b').value, 10);
+      const t = parseInt(document.getElementById('slider-dissect').value, 10) / 100; // 0 a 1
+
+      const a2 = a * a;
+      const b2 = b * b;
+      const c2 = a2 + b2;
+      const c = Math.sqrt(c2);
+
+      // Actualizar textos numéricos
+      document.getElementById('lbl-a').textContent = a;
+      document.getElementById('lbl-b').textContent = b;
+      document.getElementById('lbl-c').textContent = Number.isInteger(c) ? c : c.toFixed(2);
+      document.getElementById('val-a2').textContent = a2;
+      document.getElementById('val-b2').textContent = b2;
+      document.getElementById('val-sum').textContent = c2;
+      document.getElementById('val-c2').textContent = c2;
+      document.getElementById('dissect-pct').textContent = `${Math.round(t * 100)}%`;
+
+      // Geometría en SVG (ViewBox 540 x 460)
+      // Escalamos dinámicamente para que siempre quepa dentro del lienzo sin salirse
+      const maxSpan = a + b;
+      const scale = Math.min(18, 250 / maxSpan);
+
+      const pixA = a * scale;
+      const pixB = b * scale;
+
+      // Vértice ángulo recto en (x0, y0)
+      const x0 = 185;
+      const y0 = 285;
+      const xTop = x0;
+      const yTop = y0 - pixA;
+      const xRight = x0 + pixB;
+      const yRight = y0;
+
+      // 1. Triángulo central
+      document.getElementById('exp-triangle').setAttribute('points', `${xTop},${yTop} ${x0},${y0} ${xRight},${yRight}`);
+      const ra = Math.min(16, pixA * 0.25, pixB * 0.25);
+      document.getElementById('exp-right-angle').setAttribute('points', `${x0},${y0 - ra} ${x0 + ra},${y0 - ra} ${x0 + ra},${y0}`);
+
+      // 2. Cuadrado a (izquierda del cateto vertical)
+      const sqAPts = [
+        [x0 - pixA, yTop],
+        [x0, yTop],
+        [x0, y0],
+        [x0 - pixA, y0]
+      ];
+      document.getElementById('exp-sq-a').setAttribute('points', sqAPts.map(p => p.join(',')).join(' '));
+      const lblSqA = document.getElementById('exp-label-sq-a');
+      lblSqA.setAttribute('x', x0 - pixA / 2);
+      lblSqA.setAttribute('y', yTop + pixA / 2 + 5);
+      lblSqA.textContent = `a² = ${a2}`;
+
+      // Dibujar cuadrícula unitaria dentro de a²
+      drawUnitGrid('exp-grid-a', x0 - pixA, yTop, pixA, a, '#3b82f6');
+
+      // 3. Cuadrado b (debajo del cateto horizontal)
+      const sqBPts = [
+        [x0, y0],
+        [xRight, y0],
+        [xRight, y0 + pixB],
+        [x0, y0 + pixB]
+      ];
+      document.getElementById('exp-sq-b').setAttribute('points', sqBPts.map(p => p.join(',')).join(' '));
+      const lblSqB = document.getElementById('exp-label-sq-b');
+      lblSqB.setAttribute('x', x0 + pixB / 2);
+      lblSqB.setAttribute('y', y0 + pixB / 2 + 5);
+      lblSqB.textContent = `b² = ${b2}`;
+
+      drawUnitGrid('exp-grid-b', x0, y0, pixB, b, '#10b981');
+
+      // 4. Cuadrado c (sobre la hipotenusa, proyectado hacia arriba-derecha)
+      // Vector hipotenusa desde Top (x0, yTop) hasta Right (xRight, y0): dx = pixB, dy = pixA
+      // Vector perpendicular exterior hacia arriba-derecha: (pixA, -pixB)
+      const cP0 = [xTop, yTop];
+      const cP1 = [xRight, yRight];
+      const cP2 = [xRight + pixA, yRight - pixB];
+      const cP3 = [xTop + pixA, yTop - pixB];
+
+      document.getElementById('exp-sq-c').setAttribute('points', [cP0, cP1, cP2, cP3].map(p => p.join(',')).join(' '));
+
+      // División exacta del cuadrado c² en dos franjas rectangulares proporcionales a a²/c² y b²/c²
+      const ratioA = a2 / c2;
+      // Puntos intermedios sobre los lados perpendiculares de c²
+      const midTop = [
+        cP0[0] + (cP3[0] - cP0[0]) * ratioA,
+        cP0[1] + (cP3[1] - cP0[1]) * ratioA
+      ];
+      const midBot = [
+        cP1[0] + (cP2[0] - cP1[0]) * ratioA,
+        cP1[1] + (cP2[1] - cP1[1]) * ratioA
+      ];
+
+      // Destino de la pieza A dentro de c² (ocupa exactamente área a²)
+      const targetAPts = [cP0, cP1, midBot, midTop];
+      // Destino de la pieza B dentro de c² (ocupa exactamente área b²)
+      const targetBPts = [midTop, midBot, cP2, cP3];
+
+      // Interpolación lineal de vértices según el deslizador t (0 -> en su cuadrado original, 1 -> dentro de c²)
+      const interpPoly = (src, dst, factor) =>
+        src.map((pt, i) => [
+          pt[0] + (dst[i][0] - pt[0]) * factor,
+          pt[1] + (dst[i][1] - pt[1]) * factor
+        ].join(',')).join(' ');
+
+      const pieceA = document.getElementById('dissect-piece-a');
+      const pieceB = document.getElementById('dissect-piece-b');
+
+      if (t > 0) {
+        pieceA.style.display = 'block';
+        pieceB.style.display = 'block';
+        pieceA.setAttribute('points', interpPoly(sqAPts, targetAPts, t));
+        pieceB.setAttribute('points', interpPoly(sqBPts, targetBPts, t));
+      } else {
+        pieceA.style.display = 'none';
+        pieceB.style.display = 'none';
+      }
+
+      const lblSqC = document.getElementById('exp-label-sq-c');
+      lblSqC.setAttribute('x', (cP0[0] + cP2[0]) / 2);
+      lblSqC.setAttribute('y', (cP0[1] + cP2[1]) / 2 + 5);
+      lblSqC.textContent = t === 1 ? `¡Lleno! ${a2} + ${b2} = ${c2}` : `c² = ${c2}`;
+
+      // Etiquetas de los lados del triángulo
+      const sideA = document.getElementById('exp-side-a');
+      sideA.setAttribute('x', x0 + 8);
+      sideA.setAttribute('y', y0 - pixA / 2);
+      sideA.textContent = `a=${a}`;
+
+      const sideB = document.getElementById('exp-side-b');
+      sideB.setAttribute('x', x0 + pixB / 2 - 12);
+      sideB.setAttribute('y', y0 - 8);
+      sideB.textContent = `b=${b}`;
+
+      const sideC = document.getElementById('exp-side-c');
+      sideC.setAttribute('x', (xTop + xRight) / 2 + 8);
+      sideC.setAttribute('y', (yTop + yRight) / 2 - 6);
+      sideC.textContent = `c=${Number.isInteger(c) ? c : c.toFixed(1)}`;
+    }
+
+    function drawUnitGrid(groupId, x, y, sizePx, units, color) {
+      const g = document.getElementById(groupId);
+      g.innerHTML = '';
+      const step = sizePx / units;
+      for (let i = 1; i < units; i++) {
+        const l1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        l1.setAttribute('x1', x + i * step);
+        l1.setAttribute('y1', y);
+        l1.setAttribute('x2', x + i * step);
+        l1.setAttribute('y2', y + sizePx);
+        l1.setAttribute('stroke', color);
+        l1.setAttribute('stroke-opacity', '0.35');
+        l1.setAttribute('stroke-width', '1');
+        g.appendChild(l1);
+
+        const l2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        l2.setAttribute('x1', x);
+        l2.setAttribute('y1', y + i * step);
+        l2.setAttribute('x2', x + sizePx);
+        l2.setAttribute('y2', y + i * step);
+        l2.setAttribute('stroke', color);
+        l2.setAttribute('stroke-opacity', '0.35');
+        l2.setAttribute('stroke-width', '1');
+        g.appendChild(l2);
+      }
+    }
+
+    function animateDissection() {
+      if (dissectAnimId) cancelAnimationFrame(dissectAnimId);
+      const slider = document.getElementById('slider-dissect');
+      let val = parseInt(slider.value, 10);
+      if (val >= 100) val = 0;
+
+      function step() {
+        val += 2;
+        if (val >= 100) {
+          val = 100;
+          slider.value = val;
+          renderExplorer();
+          checkExplorerCompletion();
+          return;
+        }
+        slider.value = val;
+        renderExplorer();
+        dissectAnimId = requestAnimationFrame(step);
+      }
+      dissectAnimId = requestAnimationFrame(step);
+    }
+
+    function resetDissection() {
+      if (dissectAnimId) cancelAnimationFrame(dissectAnimId);
+      document.getElementById('slider-dissect').value = 0;
+      renderExplorer();
+    }
+
+    function changeProofStep(delta) {
+      currentProofStep = Math.max(0, Math.min(PROOF_STEPS.length - 1, currentProofStep + delta));
+      document.getElementById('proof-step-title').textContent = PROOF_STEPS[currentProofStep].title;
+      document.getElementById('proof-step-text').textContent = PROOF_STEPS[currentProofStep].text;
+
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`pdot-${i}`).classList.toggle('active', i <= currentProofStep);
+      }
+
+      document.getElementById('btn-proof-prev').disabled = currentProofStep === 0;
+      document.getElementById('btn-proof-next').disabled = currentProofStep === PROOF_STEPS.length - 1;
+
+      if (currentProofStep === 2) {
+        checkExplorerCompletion();
+      }
+    }
+
+    function checkExplorerCompletion() {
+      if (!appState.explorerProofCompleted) {
+        appState.explorerProofCompleted = true;
+        addPoints(30, '¡Completaste la exploración geométrica de Pitágoras!');
+        unlockBadge('arquitecto_areas');
+      }
+    }
+
+    /* ========================================================================
+       6. SECCIÓN 2: DETECTIVE DE TRIÁNGULOS
+       ======================================================================== */
+    // Coordenadas de triángulos rectángulos en diversas rotaciones/orientaciones
+    // R = vértice del ángulo recto (90°), T = vértice del ángulo de referencia θ, O = tercer vértice
+    const TRIANGLE_ORIENTATIONS = [
+      {
+        name: 'Clásica (ángulo recto abajo a la izquierda)',
+        R: [90, 265], T: [310, 265], O: [90, 85],
+        labels: { hyp: 'Lado c', opp: 'Lado a', adj: 'Lado b' }
+      },
+      {
+        name: 'Invertida horizontal (ángulo recto abajo a la derecha)',
+        R: [310, 265], T: [95, 265], O: [310, 90],
+        labels: { hyp: 'Lado m', opp: 'Lado p', adj: 'Lado q' }
+      },
+      {
+        name: 'Colgada arriba (ángulo recto arriba a la izquierda)',
+        R: [95, 75], T: [95, 265], O: [310, 75],
+        labels: { hyp: 'Lado z', opp: 'Lado x', adj: 'Lado y' }
+      },
+      {
+        name: 'Inclinada (hipotenusa en la base)',
+        R: [200, 80], T: [75, 245], O: [325, 245],
+        labels: { hyp: 'Lado r', opp: 'Lado s', adj: 'Lado t' }
+      },
+      {
+        name: 'Punta hacia abajo (ángulo recto abajo)',
+        R: [200, 275], T: [325, 110], O: [75, 110],
+        labels: { hyp: 'Lado h', opp: 'Lado u', adj: 'Lado v' }
+      }
+    ];
+
+    let detIndex = 0;
+    let detMode = 'explore'; // 'explore' o 'challenge'
+    let challengeStep = 0;
+    let challengeAnswered = false;
+
+    const CHALLENGE_QUEUE = [
+      {
+        target: 'hipotenusa',
+        prompt: 'Haz clic en: LA HIPOTENUSA',
+        hintCorrect: '¡Exacto! La hipotenusa es el lado más largo y está justo frente al ángulo de 90°.',
+        hintWrong: '¡Cuidado! Ese lado toca el cuadrito del ángulo recto (90°), por lo tanto es un cateto. Busca el lado opuesto al ángulo de 90°.'
+      },
+      {
+        target: 'opuesto',
+        prompt: 'Haz clic en: EL CATETO OPUESTO a θ',
+        hintCorrect: '¡Muy bien! Este cateto forma el ángulo de 90° y está justo enfrente (opuesto) del ángulo θ.',
+        hintWrong: 'Ese lado toca el ángulo θ (o es la hipotenusa). El cateto opuesto es el que está mirando de frente al ángulo θ sin tocarlo.'
+      },
+      {
+        target: 'adyacente',
+        prompt: 'Haz clic en: EL CATETO ADYACENTE a θ',
+        hintCorrect: '¡Brillante! El cateto adyacente es el lado que conecta el ángulo recto (90°) con el ángulo θ.',
+        hintWrong: 'Recuerda: el cateto adyacente está "pegado" al ángulo θ y también toca el ángulo recto de 90°.'
+      }
+    ];
+
+    function initDetective() {
+      renderDetectiveTriangle();
+    }
+
+    function setDetectiveMode(mode) {
+      detMode = mode;
+      document.getElementById('btn-mode-explore').classList.toggle('active', mode === 'explore');
+      document.getElementById('btn-mode-challenge').classList.toggle('active', mode === 'challenge');
+
+      document.getElementById('detective-explore-panel').style.display = mode === 'explore' ? 'block' : 'none';
+      document.getElementById('detective-challenge-panel').style.display = mode === 'challenge' ? 'block' : 'none';
+
+      if (mode === 'challenge') {
+        challengeStep = 0;
+        setupChallengeStep();
+      } else {
+        resetDetectiveSideColors();
+      }
+    }
+
+    function nextDetectiveTriangle() {
+      detIndex = (detIndex + 1) % TRIANGLE_ORIENTATIONS.length;
+      renderDetectiveTriangle();
+      if (detMode === 'explore') {
+        const fb = document.getElementById('detective-explore-feedback');
+        fb.className = 'feedback-panel';
+        fb.innerHTML = `<div style="font-weight:800; margin-bottom:0.3rem;">🔄 Triángulo rotado</div><p>Haz clic en cualquiera de los tres lados para identificarlo.</p>`;
+      }
+    }
+
+    function resetDetectiveSideColors() {
+      document.getElementById('det-line-hyp').setAttribute('stroke', '#64748b');
+      document.getElementById('det-line-opp').setAttribute('stroke', '#64748b');
+      document.getElementById('det-line-adj').setAttribute('stroke', '#64748b');
+    }
+
+    function renderDetectiveTriangle() {
+      const t = TRIANGLE_ORIENTATIONS[detIndex];
+      const [rx, ry] = t.R;
+      const [tx, ty] = t.T;
+      const [ox, oy] = t.O;
+
+      document.getElementById('detective-orientation-label').textContent = `Orientación: ${t.name}`;
+      document.getElementById('det-tri-fill').setAttribute('points', `${rx},${ry} ${tx},${ty} ${ox},${oy}`);
+
+      // Lado Hipotenusa: conecta T con O (opuesto a R)
+      setLineCoords('det-hit-hyp', 'det-line-hyp', tx, ty, ox, oy);
+      // Lado Cateto Opuesto a θ: conecta R con O (frente a T)
+      setLineCoords('det-hit-opp', 'det-line-opp', rx, ry, ox, oy);
+      // Lado Cateto Adyacente a θ: conecta R con T (junto a T)
+      setLineCoords('det-hit-adj', 'det-line-adj', rx, ry, tx, ty);
+
+      resetDetectiveSideColors();
+
+      // Dibujar símbolo del ángulo recto en R
+      const vRT = normVec(tx - rx, ty - ry, 18);
+      const vRO = normVec(ox - rx, oy - ry, 18);
+      const p1 = [rx + vRT[0], ry + vRT[1]];
+      const p2 = [rx + vRT[0] + vRO[0], ry + vRT[1] + vRO[1]];
+      const p3 = [rx + vRO[0], ry + vRO[1]];
+      document.getElementById('det-right-angle').setAttribute('points', `${p1[0]},${p1[1]} ${p2[0]},${p2[1]} ${p3[0]},${p3[1]}`);
+      document.getElementById('det-right-dot').setAttribute('cx', rx + (vRT[0] + vRO[0]) * 0.45);
+      document.getElementById('det-right-dot').setAttribute('cy', ry + (vRT[1] + vRO[1]) * 0.45);
+
+      // Dibujar arco del ángulo θ en T
+      const vTR = normVec(rx - tx, ry - ty, 32);
+      const vTO = normVec(ox - tx, oy - ty, 32);
+      const arcStart = [tx + vTR[0], ty + vTR[1]];
+      const arcEnd = [tx + vTO[0], ty + vTO[1]];
+      document.getElementById('det-angle-arc').setAttribute('d',
+        `M ${tx},${ty} L ${arcStart[0]},${arcStart[1]} A 32,32 0 0,1 ${arcEnd[0]},${arcEnd[1]} Z`
+      );
+      const lblTheta = document.getElementById('det-angle-label');
+      lblTheta.setAttribute('x', tx + (vTR[0] + vTO[0]) * 0.85 - 5);
+      lblTheta.setAttribute('y', ty + (vTR[1] + vTO[1]) * 0.85 + 5);
+
+      // Posicionar etiquetas de lados desplazadas hacia el exterior del triángulo
+      const cx = (rx + tx + ox) / 3;
+      const cy = (ry + ty + oy) / 3;
+
+      placeExteriorLabel('det-lbl-hyp', (tx + ox) / 2, (ty + oy) / 2, cx, cy, t.labels.hyp);
+      placeExteriorLabel('det-lbl-opp', (rx + ox) / 2, (ry + oy) / 2, cx, cy, t.labels.opp);
+      placeExteriorLabel('det-lbl-adj', (rx + tx) / 2, (ry + ty) / 2, cx, cy, t.labels.adj);
+    }
+
+    function setLineCoords(hitId, lineId, x1, y1, x2, y2) {
+      [hitId, lineId].forEach(id => {
+        const el = document.getElementById(id);
+        el.setAttribute('x1', x1);
+        el.setAttribute('y1', y1);
+        el.setAttribute('x2', x2);
+        el.setAttribute('y2', y2);
+      });
+    }
+
+    function normVec(dx, dy, len) {
+      const mag = Math.hypot(dx, dy) || 1;
+      return [(dx / mag) * len, (dy / mag) * len];
+    }
+
+    function placeExteriorLabel(id, mx, my, cx, cy, text) {
+      const vec = normVec(mx - cx, my - cy, 22);
+      const el = document.getElementById(id);
+      el.setAttribute('x', mx + vec[0]);
+      el.setAttribute('y', my + vec[1] + 5);
+      el.textContent = text;
+    }
+
+    function handleSideClick(sideType) {
+      resetDetectiveSideColors();
+
+      // Iluminar el lado seleccionado con su color
+      if (sideType === 'hipotenusa') {
+        document.getElementById('det-line-hyp').setAttribute('stroke', '#f59e0b');
+      } else if (sideType === 'opuesto') {
+        document.getElementById('det-line-opp').setAttribute('stroke', '#3b82f6');
+      } else {
+        document.getElementById('det-line-adj').setAttribute('stroke', '#10b981');
+      }
+
+      if (detMode === 'explore') {
+        const fb = document.getElementById('detective-explore-feedback');
+        if (sideType === 'hipotenusa') {
+          fb.className = 'feedback-panel correct';
+          fb.innerHTML = `
+            <div style="font-weight:800; font-size:1.05rem; margin-bottom:0.3rem;">🟠 ¡Esta es la HIPOTENUSA!</div>
+            <p>Siempre es el lado más largo del triángulo rectángulo y se reconoce porque está <strong>justo frente al ángulo recto (90°)</strong>, sin tocarlo.</p>
+          `;
+          appState.detectiveHypCorrect += 1;
+          saveState();
+          if (appState.detectiveHypCorrect >= 3) unlockBadge('ojo_halcon');
+        } else if (sideType === 'opuesto') {
+          fb.className = 'feedback-panel';
+          fb.style.borderColor = '#3b82f6';
+          fb.innerHTML = `
+            <div style="font-weight:800; font-size:1.05rem; color:#1d4ed8; margin-bottom:0.3rem;">🔵 Cateto Opuesto al ángulo θ</div>
+            <p>Es un <strong>cateto</strong> porque forma parte del ángulo recto (90°). Se llama <em>opuesto</em> porque está ubicado justo enfrente del ángulo de referencia θ.</p>
+          `;
+        } else {
+          fb.className = 'feedback-panel';
+          fb.style.borderColor = '#10b981';
+          fb.innerHTML = `
+            <div style="font-weight:800; font-size:1.05rem; color:#047857; margin-bottom:0.3rem;">🟢 Cateto Adyacente al ángulo θ</div>
+            <p>Es un <strong>cateto</strong> porque toca el ángulo de 90°. Se llama <em>adyacente</em> porque está junto (pegado) al ángulo de referencia θ.</p>
+          `;
+        }
+      } else {
+        // Modo Desafío
+        if (challengeAnswered) return;
+        const currentQ = CHALLENGE_QUEUE[challengeStep];
+        const fb = document.getElementById('detective-challenge-feedback');
+
+        if (sideType === currentQ.target) {
+          challengeAnswered = true;
+          fb.className = 'feedback-panel correct';
+          fb.innerHTML = `<div style="font-weight:800; margin-bottom:0.3rem;">✅ ¡Correcto!</div><p>${currentQ.hintCorrect}</p>`;
+          addPoints(15, 'Identificaste correctamente el lado del triángulo');
+
+          if (sideType === 'hipotenusa') {
+            appState.detectiveHypCorrect += 1;
+            if (appState.detectiveHypCorrect >= 3) unlockBadge('ojo_halcon');
+          }
+
+          const nextBtn = document.getElementById('btn-next-challenge');
+          nextBtn.style.display = 'inline-flex';
+          nextBtn.textContent = challengeStep < CHALLENGE_QUEUE.length - 1 ? 'Siguiente Pregunta →' : '🎉 Finalizar Desafío';
+        } else {
+          fb.className = 'feedback-panel incorrect';
+          fb.innerHTML = `<div style="font-weight:800; margin-bottom:0.3rem;">❌ ¡Inténtalo de nuevo!</div><p>${currentQ.hintWrong}</p>`;
+        }
+      }
+    }
+
+    function setupChallengeStep() {
+      challengeAnswered = false;
+      detIndex = (challengeStep + 1) % TRIANGLE_ORIENTATIONS.length;
+      renderDetectiveTriangle();
+
+      const q = CHALLENGE_QUEUE[challengeStep];
+      document.getElementById('challenge-step-num').textContent = challengeStep + 1;
+      document.getElementById('challenge-prompt').textContent = q.prompt;
+      document.getElementById('btn-next-challenge').style.display = 'none';
+
+      const fb = document.getElementById('detective-challenge-feedback');
+      fb.className = 'feedback-panel';
+      fb.innerHTML = `<p style="font-weight:600;">Observa el triángulo de la izquierda y haz clic sobre el lado solicitado.</p>`;
+    }
+
+    function advanceChallenge() {
+      if (challengeStep < CHALLENGE_QUEUE.length - 1) {
+        challengeStep += 1;
+        setupChallengeStep();
+      } else {
+        appState.detectiveChallengeCompleted = true;
+        addPoints(35, '¡Completaste el Mini-Desafío de Detective!');
+        unlockBadge('detective_triangulos');
+
+        const fb = document.getElementById('detective-challenge-feedback');
+        fb.className = 'feedback-panel correct';
+        fb.innerHTML = `
+          <div style="font-weight:800; font-size:1.1rem; margin-bottom:0.4rem;">🏆 ¡Desafío Completado con Éxito!</div>
+          <p>Ya sabes distinguir perfectamente la hipotenusa y los catetos en cualquier posición. ¡Ahora estás listo para el Laboratorio de Ejercicios!</p>
+        `;
+        document.getElementById('btn-next-challenge').style.display = 'none';
+      }
+    }
+
+    /* ========================================================================
+       7. SECCIÓN 3: LABORATORIO DE EJERCICIOS ALEATORIOS
+       ======================================================================== */
+    let currentLabLevel = 1;
+    let currentExercise = null;
+    let exerciseSolved = false;
+
+    // Ternas pitagóricas verificadas matemáticamente
+    const PYTHAGOREAN_TRIPLES = [
+      [3, 4, 5],
+      [6, 8, 10],
+      [5, 12, 13],
+      [8, 15, 17],
+      [9, 12, 15],
+      [7, 24, 25],
+      [12, 16, 20]
+    ];
+
+    function selectLabLevel(lvl) {
+      currentLabLevel = lvl;
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById(`lvl-card-${i}`).classList.toggle('active', i === lvl);
+      }
+      generateNewExercise();
+    }
+
+    function generateNewExercise() {
+      exerciseSolved = false;
+      document.getElementById('ex-feedback').style.display = 'none';
+      document.getElementById('ex-solution-box').style.display = 'none';
+      document.getElementById('btn-check-ex').style.display = 'inline-flex';
+
+      const inputEl = document.getElementById('ex-answer-input');
+      inputEl.value = '';
+      inputEl.disabled = false;
+
+      if (currentLabLevel === 1) {
+        currentExercise = buildLevel1Exercise();
+      } else if (currentLabLevel === 2) {
+        currentExercise = buildLevel2Exercise();
+      } else {
+        currentExercise = buildLevel3Exercise();
+      }
+
+      renderExerciseUI(currentExercise);
+    }
+
+    // Nivel 1: Principiante (Cálculo de hipotenusa con ternas enteras o reconocimiento de terna)
+    function buildLevel1Exercise() {
+      const triple = PYTHAGOREAN_TRIPLES[Math.floor(Math.random() * 5)]; // Ternas pequeñas
+      const [a, b, c] = Math.random() > 0.5 ? triple : [triple[1], triple[0], triple[2]];
+      const type = Math.random();
+
+      if (type < 0.7) {
+        // Calcular hipotenusa c
+        return {
+          mode: 'numeric',
+          contextTag: '🥉 Nivel 1 • Cálculo de la Hipotenusa',
+          statement: `En un triángulo rectángulo, los catetos miden a = ${a} cm y b = ${b} cm. ¿Cuánto mide la hipotenusa (c)?`,
+          a, b, c,
+          unknown: 'c',
+          unit: 'cm',
+          answer: c,
+          tolerance: 0.01,
+          steps: [
+            `Fórmula: c² = a² + b²`,
+            `Sustituimos los catetos: c² = ${a}² + ${b}²`,
+            `Calculamos cuadrados: c² = ${a * a} + ${b * b} = ${c * c}`,
+            `Sacamos raíz cuadrada: c = √${c * c} = ${c} cm`
+          ]
+        };
+      } else {
+        // Reconocer si forman triángulo rectángulo
+        const isValid = Math.random() > 0.45;
+        const testC = isValid ? c : c + (Math.random() > 0.5 ? 1 : 2);
+        return {
+          mode: 'choice',
+          contextTag: '🥉 Nivel 1 • Reconocimiento de Ternas Pitagóricas',
+          statement: `¿Un triángulo con lados de ${a} cm, ${b} cm y ${testC} cm es un triángulo rectángulo?`,
+          a, b, c: testC,
+          unknown: 'none',
+          choices: ['Sí, es rectángulo', 'No, no es rectángulo'],
+          answer: isValid ? 'Sí, es rectángulo' : 'No, no es rectángulo',
+          steps: [
+            `Comprobamos si a² + b² = c² (siendo c = ${testC} el lado mayor):`,
+            `${a}² + ${b}² = ${a * a} + ${b * b} = ${a * a + b * b}`,
+            `Por otro lado, c² = ${testC}² = ${testC * testC}`,
+            isValid
+              ? `Como ${a * a + b * b} = ${testC * testC}, ¡sí cumple el Teorema de Pitágoras!`
+              : `Como ${a * a + b * b} ≠ ${testC * testC}, NO es un triángulo rectángulo.`
+          ]
+        };
+      }
+    }
+
+    // Nivel 2: Intermedio (Cálculo de un cateto con hipotenusa conocida + contexto real)
+    function buildLevel2Exercise() {
+      const triple = PYTHAGOREAN_TRIPLES[Math.floor(Math.random() * PYTHAGOREAN_TRIPLES.length)];
+      const [a, b, c] = triple;
+      const scenarios = [
+        {
+          tag: '🪜 Problema Cotidiano • Escalera en la pared',
+          text: `Una escalera de ${c} m de largo se apoya contra una pared vertical. Si la base de la escalera está a ${b} m de la pared, ¿qué altura (a) alcanza la escalera sobre la pared?`,
+          unit: 'm',
+          unknown: 'a',
+          ans: a,
+          knownCat: b,
+          knownName: 'b'
+        },
+        {
+          tag: '🛹 Problema Cotidiano • Rampa de Skate',
+          text: `Se construye una rampa de skate cuya superficie inclinada (hipotenusa) mide ${c} m y su altura es de ${a} m. ¿Cuál es la longitud de la base horizontal (b) de la rampa?`,
+          unit: 'm',
+          unknown: 'b',
+          ans: b,
+          knownCat: a,
+          knownName: 'a'
+        },
+        {
+          tag: '⚽ Problema Cotidiano • Cancha Deportiva',
+          text: `La diagonal de una cancha rectangular mide ${c} m y uno de sus lados mide ${b} m. ¿Cuánto mide el otro lado (a) de la cancha?`,
+          unit: 'm',
+          unknown: 'a',
+          ans: a,
+          knownCat: b,
+          knownName: 'b'
+        }
+      ];
+
+      const sc = scenarios[Math.floor(Math.random() * scenarios.length)];
+      return {
+        mode: 'numeric',
+        contextTag: sc.tag,
+        statement: sc.text,
+        a, b, c,
+        unknown: sc.unknown,
+        unit: sc.unit,
+        answer: sc.ans,
+        tolerance: 0.01,
+        steps: [
+          `Conocemos la hipotenusa c = ${c} ${sc.unit} y un cateto (${sc.knownName} = ${sc.knownCat} ${sc.unit}).`,
+          `Despejamos el cateto desconocido: ${sc.unknown}² = c² - ${sc.knownName}²`,
+          `Sustituimos: ${sc.unknown}² = ${c}² - ${sc.knownCat}² = ${c * c} - ${sc.knownCat * sc.knownCat} = ${sc.ans * sc.ans}`,
+          `Raíz cuadrada: ${sc.unknown} = √${sc.ans * sc.ans} = ${sc.ans} ${sc.unit}`
+        ]
+      };
+    }
+
+    // Nivel 3: Avanzado (Resultados decimales y problemas con distractor o cálculo de distancias)
+    function buildLevel3Exercise() {
+      const a = Math.floor(Math.random() * 8) + 4; // 4 a 11
+      let b = Math.floor(Math.random() * 9) + 5;   // 5 a 13
+      // Evitar terna exacta para forzar decimal en Nivel 3
+      if (Number.isInteger(Math.hypot(a, b))) b += 1;
+
+      const c = Math.hypot(a, b);
+      const cRounded = +c.toFixed(2);
+      const distractor = a + b + 3; // Dato extra no necesario
+
+      const templates = [
+        {
+          tag: '🗺️ Nivel 3 • Cálculo de Distancias (Decimales)',
+          statement: `Para ir de su casa a la escuela, Sofía camina ${a} cuadras hacia el norte y luego ${b} cuadras hacia el este (en un recorrido total de ${a + b} cuadras). Si pudiera caminar en línea recta diagonal, ¿cuántas cuadras recorrería? (Redondea a 2 decimales)`,
+          unit: 'cuadras',
+          unknown: 'c',
+          ans: cRounded,
+          steps: [
+            `Identificamos los datos útiles: los desplazamientos perpendiculares son catetos a = ${a} y b = ${b}. (El total ${a + b} no se usa en la fórmula).`,
+            `Aplicamos Pitágoras: c² = ${a}² + ${b}² = ${a * a} + ${b * b} = ${a * a + b * b}`,
+            `Calculamos la raíz: c = √${a * a + b * b} ≈ ${c.toFixed(4)}`,
+            `Redondeando a 2 decimales: c = ${cRounded} cuadras`
+          ]
+        },
+        {
+          tag: '🏔️ Nivel 3 • Tirolesa en Parque de Aventuras',
+          statement: `Una tirolesa parte desde una torre de ${a} m de altura hasta un poste ubicado a ${b} m de distancia horizontal (el cable pesa ${distractor} kg). ¿Cuál es la longitud del cable de la tirolesa? (Redondea a 2 decimales)`,
+          unit: 'm',
+          unknown: 'c',
+          ans: cRounded,
+          steps: [
+            `Filtramos los datos geométricos: altura a = ${a} m, distancia horizontal b = ${b} m. (El peso de ${distractor} kg es un dato extra).`,
+            `Fórmula: c² = a² + b² → c² = ${a}² + ${b}² = ${a * a + b * b}`,
+            `Raíz cuadrada: c = √${a * a + b * b} ≈ ${cRounded} m`
+          ]
+        }
+      ];
+
+      const tpl = templates[Math.floor(Math.random() * templates.length)];
+      return {
+        mode: 'numeric',
+        contextTag: tpl.tag,
+        statement: tpl.statement,
+        a, b, c: cRounded,
+        unknown: tpl.unknown,
+        unit: tpl.unit,
+        answer: tpl.ans,
+        tolerance: 0.06, // Tolerancia amigable para redondeo a 1 o 2 decimales
+        steps: tpl.steps
+      };
+    }
+
+    function renderExerciseUI(ex) {
+      document.getElementById('ex-context-tag').textContent = ex.contextTag;
+      document.getElementById('ex-statement').textContent = ex.statement;
+
+      const numArea = document.getElementById('ex-numeric-area');
+      const choiceArea = document.getElementById('ex-choice-area');
+
+      if (ex.mode === 'numeric') {
+        numArea.style.display = 'flex';
+        choiceArea.style.display = 'none';
+        document.getElementById('ex-unit-label').textContent = ex.unit;
+      } else {
+        numArea.style.display = 'none';
+        choiceArea.style.display = 'grid';
+        document.getElementById('btn-check-ex').style.display = 'none';
+        choiceArea.innerHTML = '';
+        ex.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.textContent = ch;
+          btn.onclick = () => evaluateExerciseResult(ch === ex.answer, ch);
+          choiceArea.appendChild(btn);
+        });
+      }
+
+      drawExerciseSVG(ex);
+    }
+
+    function drawExerciseSVG(ex) {
+      const svg = document.getElementById('exercise-svg');
+      // Escalar triángulo proporcionalmente en el viewBox 380x280
+      const maxVal = Math.max(ex.a, ex.b);
+      const scale = 155 / maxVal;
+      const pixA = Math.max(55, ex.a * scale);
+      const pixB = Math.max(70, ex.b * scale);
+
+      const x0 = 95;
+      const y0 = 225;
+      const xTop = x0;
+      const yTop = y0 - pixA;
+      const xRight = x0 + pixB;
+      const yRight = y0;
+
+      const lblA = ex.unknown === 'a' ? 'a = ?' : `a = ${ex.a}`;
+      const lblB = ex.unknown === 'b' ? 'b = ?' : `b = ${ex.b}`;
+      const lblC = ex.unknown === 'c' ? 'c = ?' : `c = ${ex.c}`;
+
+      svg.innerHTML = `
+        <polygon points="${xTop},${yTop} ${x0},${y0} ${xRight},${yRight}" fill="#fffbeb" stroke="#0f172a" stroke-width="3" />
+        <polyline points="${x0},${y0 - 15} ${x0 + 15},${y0 - 15} ${x0 + 15},${y0}" fill="none" stroke="#0f172a" stroke-width="2" />
+
+        <!-- Lados coloreados -->
+        <line x1="${xTop}" y1="${yTop}" x2="${x0}" y2="${y0}" stroke="#3b82f6" stroke-width="5" stroke-linecap="round" />
+        <line x1="${x0}" y1="${y0}" x2="${xRight}" y2="${yRight}" stroke="#10b981" stroke-width="5" stroke-linecap="round" />
+        <line x1="${xTop}" y1="${yTop}" x2="${xRight}" y2="${yRight}" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+
+        <!-- Etiquetas -->
+        <text x="${x0 - 12}" y="${(yTop + y0) / 2}" font-size="14" font-weight="800" fill="#1d4ed8" text-anchor="end">${lblA}</text>
+        <text x="${(x0 + xRight) / 2}" y="${y0 + 24}" font-size="14" font-weight="800" fill="#047857" text-anchor="middle">${lblB}</text>
+        <text x="${(xTop + xRight) / 2 + 12}" y="${(yTop + yRight) / 2 - 8}" font-size="14" font-weight="800" fill="#b45309" text-anchor="start">${lblC}</text>
+      `;
+    }
+
+    function checkExerciseAnswer() {
+      if (exerciseSolved || currentExercise.mode !== 'numeric') return;
+      const rawVal = document.getElementById('ex-answer-input').value.trim();
+      if (rawVal === '') {
+        showToast('⚠️ Campo vacío', 'Escribe un número antes de comprobar tu respuesta.');
+        return;
+      }
+      const userNum = parseFloat(rawVal);
+      if (isNaN(userNum)) return;
+
+      const isCorrect = Math.abs(userNum - currentExercise.answer) <= currentExercise.tolerance;
+      evaluateExerciseResult(isCorrect, userNum);
+    }
+
+    function evaluateExerciseResult(isCorrect, userResponse) {
+      if (exerciseSolved) return;
+      exerciseSolved = true;
+
+      const inputEl = document.getElementById('ex-answer-input');
+      if (inputEl) inputEl.disabled = true;
+      document.getElementById('btn-check-ex').style.display = 'none';
+
+      appState.exercisesTotal += 1;
+      const fb = document.getElementById('ex-feedback');
+      fb.style.display = 'flex';
+
+      if (isCorrect) {
+        appState.exercisesCorrect += 1;
+        appState.currentStreak += 1;
+        if (appState.currentStreak > appState.bestStreak) {
+          appState.bestStreak = appState.currentStreak;
+        }
+        appState.levelCorrect[currentLabLevel] += 1;
+
+        const basePts = currentLabLevel * 20;
+        const streakBonus = appState.currentStreak >= 3 ? 10 : 0;
+        addPoints(basePts + streakBonus, streakBonus > 0 ? `¡Acierto + Racha x${appState.currentStreak}!` : '¡Respuesta correcta!');
+
+        fb.className = 'feedback-panel correct';
+        fb.innerHTML = `
+          <div style="font-weight: 800; font-size: 1.08rem; margin-bottom: 0.25rem;">🎉 ¡Excelente trabajo! Respuesta correcta.</div>
+          <p>Tu respuesta (<strong>${userResponse}</strong>) es correcta. ¡Sigue así!</p>
+        `;
+
+        // Comprobar medallas de niveles
+        if (appState.levelCorrect[1] >= 3) unlockBadge('medalla_bronce');
+        if (appState.levelCorrect[2] >= 3) unlockBadge('medalla_plata');
+        if (appState.levelCorrect[1] >= 3 && appState.levelCorrect[2] >= 3 && appState.levelCorrect[3] >= 3) {
+          unlockBadge('gran_maestro');
+        }
+      } else {
+        appState.exercisesWrong += 1;
+        appState.currentStreak = 0;
+        saveState();
+
+        fb.className = 'feedback-panel incorrect';
+        fb.innerHTML = `
+          <div style="font-weight: 800; font-size: 1.08rem; margin-bottom: 0.25rem;">💡 No exactamente, pero ¡buen intento!</div>
+          <p>Respondiste <strong>${userResponse}</strong>, pero la respuesta correcta es <strong>${currentExercise.answer}</strong>. Revisa el procedimiento abajo para ver por qué.</p>
+        `;
+      }
+
+      // Mostrar procedimiento explicado paso a paso
+      const solBox = document.getElementById('ex-solution-box');
+      const solSteps = document.getElementById('ex-solution-steps');
+      solBox.style.display = 'block';
+      solSteps.innerHTML = currentExercise.steps
+        .map(s => `<div class="math-line">${s}</div>`)
+        .join('');
+    }
+
+    /* ========================================================================
+       8. SECCIÓN 4: PANEL DE PROGRESO Y VITRINA DE MEDALLAS
+       ======================================================================== */
+    function renderProgressDashboard() {
+      document.getElementById('stat-points').textContent = appState.points;
+      document.getElementById('stat-correct').textContent = appState.exercisesCorrect;
+      document.getElementById('stat-wrong').textContent = appState.exercisesWrong;
+      document.getElementById('stat-best-streak').textContent = appState.bestStreak;
+
+      const accuracy = appState.exercisesTotal > 0
+        ? Math.round((appState.exercisesCorrect / appState.exercisesTotal) * 100)
+        : 0;
+      document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
+
+      // Estado por sección
+      const sectionsInfo = [
+        {
+          title: '1. Explorador Geométrico',
+          done: appState.explorerProofCompleted,
+          detail: `Medidas probadas: ${appState.explorerMeasuresTried.length} | Demostración: ${appState.explorerProofCompleted ? 'Completada' : 'Pendiente'}`,
+          tab: 'explorador'
+        },
+        {
+          title: '2. Detective de Triángulos',
+          done: appState.detectiveChallengeCompleted,
+          detail: `Hipotenusas halladas: ${appState.detectiveHypCorrect} | Mini-Desafío: ${appState.detectiveChallengeCompleted ? 'Completado' : 'Pendiente'}`,
+          tab: 'detective'
+        },
+        {
+          title: '3. Laboratorio de Ejercicios',
+          done: appState.levelCorrect[1] >= 3 && appState.levelCorrect[2] >= 3 && appState.levelCorrect[3] >= 3,
+          detail: `N1: ${Math.min(3, appState.levelCorrect[1])}/3 • N2: ${Math.min(3, appState.levelCorrect[2])}/3 • N3: ${Math.min(3, appState.levelCorrect[3])}/3`,
+          tab: 'laboratorio'
+        }
+      ];
+
+      const statusList = document.getElementById('section-status-list');
+      statusList.innerHTML = sectionsInfo.map(sec => `
+        <div style="border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1rem; background: var(--bg-subtle); display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong>${sec.title}</strong>
+            <span style="font-size: 0.78rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 999px; background: ${sec.done ? '#dcfce7' : '#fef3c7'}; color: ${sec.done ? '#166534' : '#92400e'};">
+              ${sec.done ? '✅ Completada' : '⏳ En progreso'}
+            </span>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">${sec.detail}</div>
+          <button class="btn btn-outline btn-sm" onclick="navigateTo('${sec.tab}')">Ir a la sección →</button>
+        </div>
+      `).join('');
+
+      // Galería de medallas
+      const gallery = document.getElementById('badges-gallery');
+      gallery.innerHTML = BADGES_CATALOG.map(b => {
+        const unlocked = appState.unlockedBadges.includes(b.id);
+        return `
+          <div class="badge-card ${unlocked ? 'unlocked' : 'locked'}">
+            <div class="badge-icon">${b.icon}</div>
+            <h4 style="margin-bottom: 0.35rem; color: ${unlocked ? '#92400e' : '#475569'};">${b.title}</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.6rem;">
+              ${unlocked ? b.desc : b.hint}
+            </p>
+            <span style="font-size: 0.78rem; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 999px; background: ${unlocked ? '#fef3c7' : '#e2e8f0'}; color: ${unlocked ? '#b45309' : '#64748b'};">
+              ${unlocked ? '✨ Desbloqueada' : '🔒 Bloqueada'}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.add('open');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.remove('open');
+    }
+
+    function confirmResetProgress() {
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      closeResetModal();
+      renderProgressDashboard();
+      showToast('🔄 Progreso Reiniciado', 'Tus puntos y medallas han vuelto a cero.');
+    }
+
+    /* ========================================================================
+       9. INICIALIZACIÓN AL CARGAR LA PÁGINA
+       ======================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHUD();
+      initHeroInteractive();
+      initExplorer();
+      initDetective();
+      generateNewExercise();
+    });
+  </script>
+</body>
+</html>
